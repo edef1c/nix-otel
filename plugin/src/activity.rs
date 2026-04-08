@@ -72,7 +72,6 @@ impl Display for Field {
             Field::Num(n) => n.fmt(f),
         }
     }
-
 }
 
 pub unsafe fn unmarshal_string(s: &FfiString) -> String {
@@ -88,6 +87,11 @@ pub unsafe fn unmarshal_field(field: &FfiField) -> Field {
 }
 
 pub unsafe fn unmarshal_fields(fields: FfiFields) -> Vec<Field> {
+    if fields.count == 0 {
+        // C++ std::vector::data() may be null when empty; from_raw_parts
+        // requires a non-null pointer even for zero-length slices.
+        return Vec::new();
+    }
     let slice = unsafe { slice::from_raw_parts(fields.start, fields.count) };
     slice
         .iter()
